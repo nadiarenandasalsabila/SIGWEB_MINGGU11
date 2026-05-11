@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+  <title>WebGIS Sleman - OGC Services</title>
+
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  />
+
+  <style>
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: Arial, sans-serif;
+    }
+
+    #map {
+      width: 100%;
+      height: 100vh;
+    }
+
+    .left-panel {
+
+      position: absolute;
+
+      top: 15px;
+      left: 15px;
+
+      width: 520px;
+      height: 320px;
+
+      z-index: 1000;
+
+      background: rgba(255,255,255,0.95);
+
+      border-radius: 18px;
+
+      overflow-y: auto;
+
+      padding: 14px;
+
+      box-shadow: 0 3px 12px rgba(0,0,0,0.2);
+
+    }
+
+    .log-item {
+
+      margin-bottom: 14px;
+
+      font-size: 12px;
+
+      line-height: 1.5;
+
+      color: #555;
+
+      word-break: break-all;
+
+    }
+
+    .badge {
+
+      display: inline-block;
+
+      background: #2563eb;
+
+      color: white;
+
+      padding: 4px 8px;
+
+      border-radius: 5px;
+
+      margin-right: 6px;
+
+      font-size: 11px;
+
+      font-weight: bold;
+
+    }
+
+    .right-panel {
+
+      position: absolute;
+
+      top: 15px;
+      right: 15px;
+
+      width: 340px;
+
+      z-index: 1000;
+
+      background: rgba(255,255,255,0.95);
+
+      border-radius: 18px;
+
+      padding: 18px;
+
+      box-shadow: 0 3px 12px rgba(0,0,0,0.2);
+
+    }
+
+    .title {
+
+      font-size: 22px;
+      font-weight: bold;
+
+      margin-bottom: 18px;
+
+    }
+
+    .section-title {
+
+      margin-top: 18px;
+      margin-bottom: 10px;
+
+      font-size: 14px;
+      font-weight: bold;
+
+      color: #666;
+
+      letter-spacing: 1px;
+
+    }
+
+    .layer-item {
+
+      margin-bottom: 12px;
+
+      display: flex;
+
+      align-items: center;
+
+      gap: 10px;
+
+      font-size: 15px;
+
+    }
+
+    .color-box {
+
+      width: 16px;
+      height: 16px;
+
+      border-radius: 3px;
+
+    }
+
+    .btn {
+
+      width: 100%;
+
+      margin-top: 15px;
+
+      padding: 12px;
+
+      border: none;
+
+      border-radius: 8px;
+
+      background: #059669;
+
+      color: white;
+
+      font-size: 15px;
+
+      cursor: pointer;
+
+    }
+
+    .btn:hover {
+
+      background: #047857;
+
+    }
+
+    .footer-text {
+
+      margin-top: 16px;
+
+      font-size: 12px;
+
+      color: #777;
+
+    }
+
+    select {
+
+      width: 100%;
+
+      padding: 10px;
+
+      margin-top: 10px;
+
+      border-radius: 8px;
+
+      border: 1px solid #ccc;
+
+    }
+
+  </style>
+</head>
+
+<body>
+
+<div id="map"></div>
+
+<!-- LEFT PANEL -->
+
+<div class="left-panel">
+
+  <div style="
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:10px;
+  ">
+
+    <b>REQUEST LOG</b>
+
+    <button id="clearLogBtn"
+      style="
+        border:none;
+        background:#dc2626;
+        color:white;
+        padding:6px 10px;
+        border-radius:6px;
+        cursor:pointer;
+      ">
+
+      Clear
+
+    </button>
+
+  </div>
+
+  <div id="requestLog"></div>
+
+</div>
+
+<!-- RIGHT PANEL -->
+
+<div class="right-panel">
+
+  <div class="title">
+    WebGIS Sleman
+  </div>
+
+  <div style="
+    margin-bottom:18px;
+    padding:10px;
+    background:#f3f4f6;
+    border-radius:10px;
+    font-size:13px;
+    line-height:1.6;
+  ">
+
+    <b>Nama:</b><br>
+    Nadia Renanda Salsabila
+
+    <br><br>
+
+    <b>NIM:</b><br>
+    24/535483/SV/24239
+
+  </div>
+
+  <!-- BASEMAP -->
+
+  <div class="section-title">
+    BASEMAP
+  </div>
+
+  <div class="layer-item">
+
+    <input
+      type="radio"
+      name="basemap"
+      id="osmRadio"
+      checked
+    />
+
+    <div
+      class="color-box"
+      style="background:#94a3b8;">
+    </div>
+
+    OSM
+
+  </div>
+
+  <div class="layer-item">
+
+    <input
+      type="radio"
+      name="basemap"
+      id="noneRadio"
+    />
+
+    <div
+      class="color-box"
+      style="background:#e5e7eb;">
+    </div>
+
+    None
+
+  </div>
+
+  <!-- LAYERS -->
+
+  <div class="section-title">
+    LAYERS
+  </div>
+
+  <div class="layer-item">
+
+    <input
+      type="checkbox"
+      id="wmsCheck"
+      checked
+    />
+
+    <div
+      class="color-box"
+      style="background:#2563eb;">
+    </div>
+
+    WMS Sleman
+
+  </div>
+
+  <div class="layer-item">
+
+    <input
+      type="checkbox"
+      id="wfsCheck"
+      checked
+    />
+
+    <div
+      class="color-box"
+      style="background:#ff0000;">
+    </div>
+
+    Titik Kecamatan Sleman
+
+  </div>
+
+  <!-- FILTER -->
+
+  <div class="section-title">
+    FILTER KECAMATAN
+  </div>
+
+  <select id="filterSelect">
+
+    <option value="">
+      Semua Kecamatan
+    </option>
+
+    <option value="Moyudan">Moyudan</option>
+    <option value="Minggir">Minggir</option>
+    <option value="Seyegan">Seyegan</option>
+    <option value="Godean">Godean</option>
+    <option value="Gamping">Gamping</option>
+    <option value="Mlati">Mlati</option>
+    <option value="Depok">Depok</option>
+    <option value="Berbah">Berbah</option>
+    <option value="Prambanan">Prambanan</option>
+
+  </select>
+
+  <button
+    class="btn"
+    id="zoomBtn">
+
+    Zoom to Kecamatan
+
+  </button>
+
+  <div class="footer-text">
+
+    © OpenStreetMap · WMS/WFS Sleman
+
+  </div>
+
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+
+  // MAP
+
+  const map = L.map('map').setView(
+    [-7.716, 110.355],
+    11
+  );
+
+  // REQUEST LOG
+
+  const requestLog =
+  document.getElementById('requestLog');
+
+  function addLog(type, url) {
+
+    const item =
+    document.createElement('div');
+
+    item.className = 'log-item';
+
+    item.innerHTML = `
+
+      <span class="badge">
+        ${type}
+      </span>
+
+      ${url}
+
+    `;
+
+    requestLog.prepend(item);
+
+  }
+
+  document
+  .getElementById('clearLogBtn')
+  .addEventListener('click', function() {
+
+    requestLog.innerHTML = '';
+
+  });
+
+  // BASEMAP
+
+  const osm = L.tileLayer(
+    'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+    {
+      attribution:
+      '&copy; OpenStreetMap'
+    }
+  ).addTo(map);
+
+  document
+  .getElementById('osmRadio')
+  .addEventListener('change', function() {
+
+    if (this.checked) {
+
+      map.addLayer(osm);
+
+    }
+
+  });
+
+  document
+  .getElementById('noneRadio')
+  .addEventListener('change', function() {
+
+    if (this.checked) {
+
+      map.removeLayer(osm);
+
+    }
+
+  });
+
+  // WMS
+
+  const wmsLayer = L.tileLayer.wms(
+    'https://ahocevar.com/geoserver/wms',
+    {
+      layers: 'topp:states',
+      format: 'image/png',
+      transparent: true
+    }
+  ).addTo(map);
+
+  addLog(
+    'WMS',
+    'https://ahocevar.com/geoserver/wms'
+  );
+
+  // WFS TITIK
+
+  let wfsLayer;
+
+  function loadWFS(filter = "") {
+
+    if (wfsLayer) {
+
+      map.removeLayer(wfsLayer);
+
+    }
+
+    addLog(
+      'WFS',
+      'Titik Kecamatan Sleman Loaded'
+    );
+
+    const data = {
+
+      "type": "FeatureCollection",
+
+      "features": [
+
+        {
+          "type":"Feature",
+          "properties":{"kecamatan":"Moyudan"},
+          "geometry":{
+            "type":"Point",
+            "coordinates":[110.247,-7.826]
+          }
+        },
+
+        {
+          "type":"Feature",
+          "properties":{"kecamatan":"Minggir"},
+          "geometry":{
+            "type":"Point",
+            "coordinates":[110.261,-7.731]
+          }
+        },
+
+        {
+          "type":"Feature",
+          "properties":{"kecamatan":"Seyegan"},
+          "geometry":{
+            "type":"Point",
+            "coordinates":[110.301,-7.721]
+          }
+        },
+
+        {
+          "type":"Feature",
+          "properties":{"kecamatan":"Godean"},
+          "geometry":{
+            "type":"Point",
+            "coordinates":[110.295,-7.769]
+          }
+        },
+
+        {
+          "type":"Feature",
+          "properties":{"kecamatan":"Gamping"},
+          "geometry":{
+            "type":"Point",
+            "coordinates":[110.334,-7.797]
+          }
+        },
+
+        {
+          "type":"Feature",
+          "properties":{"kecamatan":"Mlati"},
+          "geometry":{
+            "type":"Point",
+            "coordinates":[110.361,-7.747]
+          }
+        },
+
+        {
+          "type":"Feature",
+          "properties":{"kecamatan":"Depok"},
+          "geometry":{
+            "type":"Point",
+            "coordinates":[110.392,-7.761]
+          }
+        },
+
+        {
+          "type":"Feature",
+          "properties":{"kecamatan":"Berbah"},
+          "geometry":{
+            "type":"Point",
+            "coordinates":[110.438,-7.819]
+          }
+        },
+
+        {
+          "type":"Feature",
+          "properties":{"kecamatan":"Prambanan"},
+          "geometry":{
+            "type":"Point",
+            "coordinates":[110.492,-7.752]
+          }
+        }
+
+      ]
+
+    };
+
+    if (filter !== "") {
+
+      data.features =
+      data.features.filter(
+
+        f =>
+        f.properties.kecamatan === filter
+
+      );
+
+    }
+
+    wfsLayer = L.geoJSON(data, {
+
+      pointToLayer:
+      function(feature, latlng) {
+
+        return L.circleMarker(latlng, {
+
+          radius: 8,
+
+          fillColor: "#ff0000",
+
+          color: "#ffffff",
+
+          weight: 2,
+
+          opacity: 1,
+
+          fillOpacity: 0.9
+
+        });
+
+      },
+
+      onEachFeature:
+      function(feature, layer) {
+
+        layer.bindPopup(
+
+          `
+          <b>Kecamatan:</b>
+          ${feature.properties.kecamatan}
+          <br>
+          <b>Kabupaten:</b>
+          Sleman
+          `
+        );
+
+      }
+
+    }).addTo(map);
+
+    map.fitBounds(
+      wfsLayer.getBounds()
+    );
+
+  }
+
+  // TOGGLE WMS
+
+  document
+    .getElementById('wmsCheck')
+    .addEventListener('change', function() {
+
+      if (this.checked) {
+
+        map.addLayer(wmsLayer);
+
+      } else {
+
+        map.removeLayer(wmsLayer);
+
+      }
+
+    });
+
+  // TOGGLE WFS
+
+  document
+    .getElementById('wfsCheck')
+    .addEventListener('change', function() {
+
+      if (this.checked) {
+
+        map.addLayer(wfsLayer);
+
+      } else {
+
+        map.removeLayer(wfsLayer);
+
+      }
+
+    });
+
+  // FILTER
+
+  document
+    .getElementById('filterSelect')
+    .addEventListener('change', function() {
+
+      loadWFS(this.value);
+
+    });
+
+  // ZOOM
+
+  document
+  .getElementById('zoomBtn')
+  .addEventListener('click', function() {
+
+    if (wfsLayer) {
+
+      map.fitBounds(
+        wfsLayer.getBounds()
+      );
+
+    }
+
+  });
+
+  // LOAD
+
+  loadWFS();
+
+</script>
+
+</body>
+</html>
